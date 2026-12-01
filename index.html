@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Crazy Eights</title>
+  <link rel="stylesheet" href="style.css">
+  <style>:root { --bg: #13405e; --accent: #ffcc33; }</style>
+</head>
+<body>
+  <main id="game-container">
+    <canvas id="game" aria-label="Crazy Eights game area"></canvas>
+
+    <div class="topbar">
+      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
+      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+    </div>
+
+    <!-- Menu / pausa / fine partita -->
+    <div id="overlay" class="overlay">
+      <div class="overlay-content">
+        <h1 id="overlay-title"></h1>
+        <p id="overlay-text"></p>
+        <div id="overlay-choices"></div>
+        <div id="overlay-buttons"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
+  <script>window.PP_INFO = {"howToPlay": "Tap a card that matches the suit or the value of the top card of the pile. Playable cards are raised. Play an Eight at any time and choose the next suit. With no playable card, tap the deck to draw; if it does not fit, tap Pass.", "controls": [{"input": "Tap / Click", "action": "Play a card or draw"}, {"input": "1 – 4", "action": "Choose the suit after an Eight"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Save your eights for when you are stuck: they always fit.", "When you choose a suit, pick the one you hold the most of.", "Get rid of high cards first in a match: they count against you.", "Watch how many cards your opponents hold and change suit to block them."]};</script>
+  <script src="kit.js"></script>
+  <script src="art.js"></script>
+  <script src="cards.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
