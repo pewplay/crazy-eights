@@ -668,9 +668,55 @@
     else if (m.k === 'next') { hidePanel(); nextRound(); }
     else if (m.k === 'again') { againPeer = true; checkRematch(); }
   }
+  /* Firebase RTDB deletes null and empty arrays/objects and stores arrays
+     as numeric-keyed objects: an empty guest hand (guest just won) or a
+     null last simply vanish in relay. Normalise everything on receipt. */
+  function asArray(v) {
+    if (Array.isArray(v)) return v;
+    if (v && typeof v === 'object') {
+      var out = [];
+      Object.keys(v).forEach(function (k) { out[+k] = v[k]; });
+      for (var i = 0; i < out.length; i++) if (!(i in out)) out[i] = null;
+      return out;
+    }
+    return [];
+  }
+  function asNums(v) {
+    var a = asArray(v), out = [0, 0];
+    for (var i = 0; i < 2; i++) out[i] = typeof a[i] === 'number' ? a[i] : 0;
+    return out;
+  }
+  function asCard(c) {
+    return c && typeof c.r === 'number' && typeof c.s === 'number' ? c : null;
+  }
+  function normalizeSnapshot(snap) {
+    snap.guestHand = asArray(snap.guestHand).filter(function (c) { return asCard(c); });
+    snap.counts = asNums(snap.counts);
+    snap.scores = asNums(snap.scores);
+    snap.top = asCard(snap.top) || { r: 1, s: 0 };
+    snap.suit = typeof snap.suit === 'number' ? snap.suit : snap.top.s;
+    snap.turn = typeof snap.turn === 'number' ? snap.turn : 0;
+    snap.deckN = typeof snap.deckN === 'number' ? snap.deckN : 0;
+    snap.roundNo = typeof snap.roundNo === 'number' ? snap.roundNo : 0;
+    snap.drew = !!snap.drew; snap.over = !!snap.over; snap.matchOver = !!snap.matchOver;
+    snap.winner = typeof snap.winner === 'number' ? snap.winner : -1;
+    snap.matchWinner = typeof snap.matchWinner === 'number' ? snap.matchWinner : -1;
+    snap.gain = typeof snap.gain === 'number' ? snap.gain : 0;
+    if (snap.last && typeof snap.last === 'object') {
+      snap.last = {
+        kind: snap.last.kind, p: typeof snap.last.p === 'number' ? snap.last.p : 0,
+        card: asCard(snap.last.card),
+        suit: typeof snap.last.suit === 'number' ? snap.last.suit : snap.suit,
+        left: typeof snap.last.left === 'number' ? snap.last.left : 0
+      };
+      if (snap.last.kind === 'play' && !snap.last.card) snap.last = null;
+    } else snap.last = null;
+    return snap;
+  }
   function applySnapshot(snap) {
     if (!snap || snap.seq <= appliedSeq) return;
     if (room && room.isHost) { appliedSeq = snap.seq; return; }  // host is authoritative
+    snap = normalizeSnapshot(snap);
     var wasOver = G && G.over, wasMatch = G && G.matchOver;
     appliedSeq = snap.seq; G = snap; localLock = false;
     if (snap.last && snap.last.kind === 'play') sCard(snap.last.card.r === 8);
