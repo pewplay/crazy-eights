@@ -1,17 +1,25 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Crazy Eights",
-  "description": "Match suit or value, play wild eights to change the suit and empty your hand first. Crazy Eights against 1 to 3 opponents, free in your browser.",
-  "about": "Crazy Eights is the classic shedding card game that inspired many famous family games. Everyone starts with a hand of cards, one card is turned face up, and players take turns covering it. The first player with no cards left wins the round.\n\nYou can play any card that matches the suit or the value of the top card: a Seven of hearts on any heart or on any other Seven. Eights are wild and can be played on anything; when you play one you choose the suit the next player must follow. If you have nothing to play, draw a card from the deck, and if it still does not fit, pass your turn.\n\nPlay against one, two or three computer opponents. In a single round the first to go out wins; in a match, the winner of each round scores the cards left in the other hands, with eights worth 50 and picture cards 10, and the first to reach 100 points takes the game.",
-  "howToPlay": "Tap a card that matches the suit or the value of the top card of the pile. Playable cards are raised. Play an Eight at any time and choose the next suit. With no playable card, tap the deck to draw; if it does not fit, tap Pass.",
+  "description": "Match suit or value, play wild eights to change the suit and empty your hand first. Crazy Eights vs computer, friend or online, free in your browser.",
+  "about": "Crazy Eights is the classic shedding card game that inspired many famous family games. Everyone starts with a hand of cards, one card is turned face up, and players take turns covering it. The first player with no cards left wins the round.\n\nYou can play any card that matches the suit or the value of the top card: a Seven of hearts on any heart or on any other Seven. Eights are wild and can be played on anything; when you play one you choose the suit the next player must follow. If you have nothing to play, draw a card from the deck, and if it still does not fit, pass your turn.\n\nPlay against one, two or three computer opponents at Easy, Normal or Hard level, pass the device to a friend with hands hidden between turns, or play online with a code or a quick match. In a single round the first to go out wins; in a match, the winner of each round scores the cards left in the other hands, with eights worth 50 and picture cards 10, and the first to reach 100 points takes the game.",
+  "howToPlay": "Tap a raised card that matches the suit or the value of the top card of the pile. Play an Eight at any time and choose the next suit. With no playable card, tap the deck to draw; if it does not fit, tap Pass. Against the computer pick 1 to 3 rivals and a level; with two players on one device, pass it when the screen asks so hands stay hidden; online, share a code or use quick match.",
   "controls": [
     {
       "input": "Tap / Click",
-      "action": "Play a card or draw"
+      "action": "Play a card, draw or pass"
     },
     {
       "input": "1 – 4",
       "action": "Choose the suit after an Eight"
+    },
+    {
+      "input": "Arrow keys + Enter",
+      "action": "Choose and play a card"
+    },
+    {
+      "input": "D",
+      "action": "Draw a card"
     },
     {
       "input": "Esc / P",
@@ -36,6 +44,14 @@
     {
       "question": "What happens when the deck runs out?",
       "answer": "The played cards, except the top one, are shuffled to form a new deck."
+    },
+    {
+      "question": "Can I play Crazy Eights online against a friend?",
+      "answer": "Yes. Choose Online, create a game and share the six-character code, join with a friend's code, or use quick match to play whoever is waiting. Your hand is never shown to your rival."
+    },
+    {
+      "question": "Can two people play on the same device?",
+      "answer": "Yes. Choose 2 players and pass the device when the screen asks: each hand stays hidden until its owner taps I'm ready."
     }
   ],
   "category": "Card",
@@ -44,16 +60,17 @@
     "card game",
     "shedding",
     "cards",
-    "family"
+    "family",
+    "multiplayer"
   ],
   "author": "PewPlay",
-  "playMode": "SinglePlayer",
+  "playMode": "Both",
   "orientation": "any",
-  "cover": "cover.jpg",
+  "cover": "cover.png",
   "screenshots": [
-    "screenshots/1.jpg",
-    "screenshots/2.jpg",
-    "screenshots/3.jpg"
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
   ],
   "added": "2026-12-01",
   "draft": false
