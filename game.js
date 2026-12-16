@@ -12,7 +12,12 @@
    host holds the deck and both hands, the guest sends only intentions
    (play this card / draw / pass) and the host broadcasts the table with
    the guest's own hand and the rival's card count only — the host's hand
-   and the deck order are never sent to the guest. */
+   and the deck order are never sent to the guest.
+   Shell: card-room identity (green felt, wooden rail, cream panels,
+   burgundy/gold), zero bars — mode panel top-left, big scoreboard
+   top-centre, red fullscreen + pause/sound top-right (fullscreen also
+   in the menu), mini ping bottom-left online only. Tap a card to play:
+   no extra touch controls needed. */
 (function () {
   'use strict';
   var C = window.Cards;
@@ -76,10 +81,13 @@
 
   /* ---------- DOM ---------- */
   function $(id) { return document.getElementById(id); }
-  var startEl = $('start'), stageEl = $('stage'), hudEl = $('hud');
+  var startEl = $('start'), stageEl = $('stage');
+  var hudModeEl = $('hud-mode'), scoreEl = $('scoreboard');
+  var hudModeName = $('hud-mode-name'), hudModeSub = $('hud-mode-sub');
+  var pingEl = $('ping'), pingMs = $('ping-ms');
   var overlayEl = $('overlay'), passEl = $('pass'), suitEl = $('suit-picker');
   var resultEl = $('result'), hintEl = $('hint'), recordEl = $('record');
-  var hudTurn = $('hud-turn'), hudScore = $('hud-score'), hudSuit = $('hud-suit');
+  var hudTurn = $('hud-turn'), hudScore = $('hud-score'), hudSuit = $('hud-suit'), sbScoresName = $('sb-scores-name');
   var opponentsEl = $('opponents'), handEl = $('hand'), handLabel = $('hand-label');
   var deckEl = $('deck'), pileEl = $('pile'), suitBox = $('suit-box'), passBtn = $('btn-pass');
 
@@ -421,7 +429,7 @@
     }
     var red = v.suit === 1 || v.suit === 2;
     suitBox.className = red ? 'red' : 'black';
-    suitBox.innerHTML = suitSvg(v.suit, red ? '#ff8fa0' : '#ffffff') +
+    suitBox.innerHTML = suitSvg(v.suit, red ? '#d2273f' : '#26221a') +
       '<span>' + SUITS[v.suit] + '</span>';
     suitBox.setAttribute('aria-label', 'Suit to follow: ' + SUITS[v.suit]);
     /* hand */
@@ -463,13 +471,21 @@
       MARKS[v.viewer] + ' ' + n[v.viewer] + ' · ' + v.counts[v.viewer] +
       (v.counts[v.viewer] === 1 ? ' card' : ' cards') +
       (len === 1 ? ' · ' + v.scores[v.viewer] + ' points' : '');
-    /* HUD + hint */
+    /* HUD + hint: mode panel top-left, scoreboard top-centre */
+    hudModeName.textContent = mode === 'cpu' ? 'vs Computer'
+      : mode === 'duo' ? '2 players' : 'Online';
+    hudModeSub.textContent = (mode === 'cpu' ? ['Easy', 'Normal', 'Hard'][level] + ' · ' : '') +
+      (len === 1 ? 'Match to 100 · round ' + (v.roundNo + 1) : 'One round');
     hudTurn.textContent = v.over ? (v.matchOver ? 'Match over' : 'Round over')
-      : MARKS[v.turn] + ' ' + n[v.turn] + (turn ? ' — your turn' : ' to play');
+      : turn ? 'Your turn' : n[v.turn] + ' to play';
+    hudTurn.className = 'sb-turn' + (turn && !v.over ? ' yours' : '');
+    hudSuit.className = 'sb-follow' + ((v.suit === 1 || v.suit === 2) ? ' red' : '');
+    hudSuit.innerHTML = suitSvg(v.suit, (v.suit === 1 || v.suit === 2) ? '#d2273f' : '#26221a') +
+      '<span>' + SUITS[v.suit] + ' / ' + RANKS[v.top.r] + '</span>';
+    sbScoresName.textContent = len === 1 ? 'Scores · first to 100' : 'Cards in hand';
     hudScore.textContent = len === 1
-      ? 'Round ' + (v.roundNo + 1) + ' · ' + n.map(function (nm, p) { return nm + ' ' + v.scores[p]; }).join(' · ') + ' · first to 100'
-      : 'One round · ' + v.deckN + ' in deck';
-    hudSuit.textContent = 'Follow ' + SUITS[v.suit] + ' or a ' + RANKS[v.top.r];
+      ? n.map(function (nm, p) { return nm + ' ' + v.scores[p]; }).join(' · ')
+      : n.map(function (nm, p) { return nm + ' ' + v.counts[p]; }).join(' · ');
     var canPass = turn && v.drew && !playableIn(v.hand, v).length;
     passBtn.classList.toggle('hidden', !canPass);
     hintEl.textContent = v.over ? ''
@@ -551,6 +567,7 @@
       return;
     }
     if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+      if (e.key === 'Escape' && fsElement()) return; // Esc exits fullscreen, no pause
       if (panelOpen && paused) { hidePanel(); e.preventDefault(); return; }
       if (playing && !panelOpen && !passOpen) { pauseGame(); e.preventDefault(); }
       return;
@@ -756,7 +773,8 @@
     lastPeerSeen = performance.now(); lastPeerBeat = 0; beatTimer = 0;
     store('played', (store('played') || 0) + 1);
     startEl.classList.add('hidden'); passEl.classList.add('hidden'); suitEl.classList.add('hidden');
-    stageEl.classList.remove('hidden'); hudEl.classList.remove('hidden');
+    stageEl.classList.remove('hidden'); hudModeEl.classList.remove('hidden'); scoreEl.classList.remove('hidden');
+    $('app').classList.add('in-game');
     hidePanel();
     if (r.isHost) {
       resetMatch(0);                    // host starts the first game
@@ -804,7 +822,8 @@
     viewer = m === 'duo' ? sessionFirst : 0;
     store('played', (store('played') || 0) + 1);
     startEl.classList.add('hidden'); passEl.classList.add('hidden'); suitEl.classList.add('hidden');
-    stageEl.classList.remove('hidden'); hudEl.classList.remove('hidden');
+    stageEl.classList.remove('hidden'); hudModeEl.classList.remove('hidden'); scoreEl.classList.remove('hidden');
+    $('app').classList.add('in-game'); pingEl.classList.add('hidden');
     hidePanel();
     resetMatch(sessionFirst);
     render();
@@ -817,7 +836,8 @@
     leaveOnline();
     playing = false; paused = false; passOpen = false; pendingEight = null; timers = [];
     hidePanel(); passEl.classList.add('hidden'); suitEl.classList.add('hidden');
-    stageEl.classList.add('hidden'); hudEl.classList.add('hidden');
+    stageEl.classList.add('hidden'); hudModeEl.classList.add('hidden'); scoreEl.classList.add('hidden');
+    pingEl.classList.add('hidden'); $('app').classList.remove('in-game');
     startEl.classList.remove('hidden');
     updateRecord();
   }
@@ -829,7 +849,7 @@
         'Resume', hidePanel, 'Leave game', openMenu);
     } else {
       paused = true;
-      showPanel('Paused', 'Crazy Eights', hudScore.textContent + ' · Follow ' + SUITS[v.suit] + '.',
+      showPanel('Paused', 'Crazy Eights', (len === 1 ? 'Scores: ' : 'Cards in hand: ') + hudScore.textContent + ' · Follow ' + SUITS[v.suit] + '.',
         'Resume', hidePanel, 'Main menu', openMenu);
     }
   }
@@ -887,6 +907,50 @@
   });
   window.addEventListener('pagehide', leaveOnline);
 
+  /* fullscreen: red button in-game, also in the menu. Safari iPhone has no
+     element fullscreen: button hidden; a refused request hides it too. */
+  var btnFs = $('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var elm = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (elm.requestFullscreen || elm.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function (e) {
+    e.currentTarget.blur(); sClick();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var elm = document.documentElement;
+        pr = elm.requestFullscreen ? elm.requestFullscreen() : elm.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
+
+  /* mini ping bottom-left, online only: direct-link round trip when the
+     direct connection is up; hidden on the relay path (no honest number). */
+  var pingTimer = 0;
+  function pollPing(dt) {
+    if (mode !== 'online' || !room || !playing) { pingEl.classList.add('hidden'); return; }
+    pingTimer -= dt;
+    if (pingTimer > 0) return;
+    pingTimer = 2;
+    if (!room.netStats) return;
+    room.netStats().then(function (st) {
+      if (mode !== 'online' || !playing || !st || st.rtt == null) {
+        pingEl.classList.add('hidden'); return;
+      }
+      pingMs.textContent = st.rtt + ' ms';
+      pingEl.className = st.rtt <= 100 ? '' : st.rtt <= 200 ? 'warn' : 'bad';
+    }).catch(function () { pingEl.classList.add('hidden'); });
+  }
+
   /* ---------- main loop: timers + online heartbeat ---------- */
   var last = performance.now();
   function frame(now) {
@@ -898,6 +962,7 @@
         if (timers[i].t <= 0) { var fn = timers[i].fn; timers.splice(i, 1); fn(); }
       }
     }
+    pollPing(dt);
     if (mode === 'online' && room && playing) {
       beatTimer -= dt;
       if (beatTimer <= 0) { beatTimer = 2; try { room.setMine({ t: Date.now() }); } catch (e) {} }
