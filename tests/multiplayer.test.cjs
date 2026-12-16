@@ -92,7 +92,7 @@ const logs = [];
           moves++; acted = true;
         } else if (inf.passVisible) {
           await pages[i].click('#btn-pass'); moves++; acted = true;
-        } else if (/your turn/.test(inf.turn)) {
+        } else if (/[Yy]our turn/.test(inf.turn)) {
           await pages[i].click('#deck'); moves++; acted = true;
         }
         if (acted) break;

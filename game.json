@@ -3,7 +3,7 @@
   "title": "Crazy Eights",
   "description": "Match suit or value, play wild eights to change the suit and empty your hand first. Crazy Eights vs computer, friend or online, free in your browser.",
   "about": "Crazy Eights is the classic shedding card game that inspired many famous family games. Everyone starts with a hand of cards, one card is turned face up, and players take turns covering it. The first player with no cards left wins the round.\n\nYou can play any card that matches the suit or the value of the top card: a Seven of hearts on any heart or on any other Seven. Eights are wild and can be played on anything; when you play one you choose the suit the next player must follow. If you have nothing to play, draw a card from the deck, and if it still does not fit, pass your turn.\n\nPlay against one, two or three computer opponents at Easy, Normal or Hard level, pass the device to a friend with hands hidden between turns, or play online with a code or a quick match. In a single round the first to go out wins; in a match, the winner of each round scores the cards left in the other hands, with eights worth 50 and picture cards 10, and the first to reach 100 points takes the game.",
-  "howToPlay": "Tap a raised card that matches the suit or the value of the top card of the pile. Play an Eight at any time and choose the next suit. With no playable card, tap the deck to draw; if it does not fit, tap Pass. Against the computer pick 1 to 3 rivals and a level; with two players on one device, pass it when the screen asks so hands stay hidden; online, share a code or use quick match.",
+  "howToPlay": "Tap a raised card that matches the suit or the value of the top card of the pile — the panel at the top shows whose turn it is, the suit and value to follow, and the scores or cards in hand. Play an Eight at any time and choose the next suit. With no playable card, tap the deck to draw; if it does not fit, tap PASS. Against the computer pick 1 to 3 rivals and a level; with two players on one device, pass it when the screen asks so hands stay hidden; online, share a code or use quick match. The red button at the top right switches fullscreen on and off, and online a small ping readout sits at the bottom left when the direct connection is up.",
   "controls": [
     {
       "input": "Tap / Click",
@@ -23,7 +23,11 @@
     },
     {
       "input": "Esc / P",
-      "action": "Pause"
+      "action": "Pause (Esc leaves fullscreen first)"
+    },
+    {
+      "input": "Red button, top right",
+      "action": "Fullscreen on or off"
     }
   ],
   "tips": [
@@ -47,7 +51,7 @@
     },
     {
       "question": "Can I play Crazy Eights online against a friend?",
-      "answer": "Yes. Choose Online, create a game and share the six-character code, join with a friend's code, or use quick match to play whoever is waiting. Your hand is never shown to your rival."
+      "answer": "Yes. Choose Online, create a game and share the six-character code, join with a friend's code, or use quick match to play whoever is waiting. Your hand is never shown to your rival. A small ping readout at the bottom left shows the direct-connection round trip when it is up."
     },
     {
       "question": "Can two people play on the same device?",
